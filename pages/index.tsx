@@ -4,7 +4,7 @@ import withLayoutMain from "@/libs/components/layout/LayoutHome";
 import PropertySlider from "@/libs/components/PropertySlider";
 import Agents from "@/libs/components/Agents";
 import Tour from "@/libs/components/Tour";
-import { homes } from "@/libs/data";
+import { cities } from "@/libs/data";
 
 function Home() {
   return (
@@ -20,23 +20,19 @@ function Home() {
             All agents <ArrowRight size={18} />
           </Link>
         </div>
-        <Agents />
+        <Agents preview />
       </section>
-      <section id="events">
-        <h2>Events</h2>
+      <section id="cities">
+        <h2>Explore cities</h2>
         <div className="grid">
-          {homes.slice(0, 3).map((h) => (
-            <Link
-              className="panel"
-              key={h.id}
-              href={"/property/detail?id=" + h.id}
-            >
+          {cities.slice(0, 3).map((city) => (
+            <Link className="panel" key={city} href={"/property?city=" + city}>
               <img
-                src={"/img/banner/cities/" + h.city.toUpperCase() + ".webp"}
+                src={"/img/banner/cities/" + city.toUpperCase() + ".webp"}
                 alt=""
               />
               <div>
-                <h3>{h.city} open house</h3>Saturday · {10 + 2 * h.id}:00 KST
+                <h3>{city}</h3>View listings
               </div>
               <ArrowRight />
             </Link>

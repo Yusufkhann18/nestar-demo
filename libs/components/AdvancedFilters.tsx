@@ -1,3 +1,4 @@
+import { cities, propertyTypes } from "@/libs/data";
 import Link from "next/link";
 import { useRouter } from "next/router";
 import { SlidersHorizontal } from "lucide-react";
@@ -6,34 +7,62 @@ import type { ParsedUrlQuery } from "querystring";
 
 const ranges = [
   ["min", "Minimum price ($)"],
-  ["beds", "Bedrooms from"],
-  ["rooms", "Rooms from"],
+  ["beds", "Bedrooms (exact)"],
+  ["rooms", "Rooms (exact)"],
   ["area", "Min area (m²)"],
   ["maxArea", "Max area (m²)"],
-  ["year", "Built since"],
+  ["year", "Listed since (year)"],
 ] as const;
 
-export function readSearch(query: ParsedUrlQuery) {
+export function readSearch(query: ParsedUrlQuery): SearchInput {
   const search: SearchInput = {};
-  for (const key of ["city", "type", "keyword"] as const) {
-    const value = query[key];
-    if (typeof value === "string" && value) search[key] = value;
-  }
-  for (const key of ["max" as const, ...ranges.map(([name]) => name)]) {
-    const value = Number(query[key]);
-    if (Number.isInteger(value) && value >= 0 && value <= 2147483647)
-      search[key] = value;
-  }
-  if (query.rent === "1") search.rent = true;
-  if (query.barter === "1") search.barter = true;
+  const number = (key: string) => {
+    const raw = query[key];
+    if (typeof raw !== "string" || !raw) return undefined;
+    const n = Number(raw);
+    return Number.isInteger(n) && n >= 0 && n <= 2147483647 ? n : undefined;
+  };
+  const { city, type, keyword, memberId } = query;
+  if (typeof memberId === "string" && /^[a-f\d]{24}$/i.test(memberId))
+    search.memberId = memberId;
+  if (typeof city === "string" && cities.includes(city))
+    search.locationList = [city.toUpperCase()];
+  if (typeof type === "string" && propertyTypes.includes(type))
+    search.typeList = [type.toUpperCase()];
+  if (typeof keyword === "string" && keyword.trim())
+    search.text = keyword.trim().slice(0, 100);
+  const min = number("min"),
+    max = number("max"),
+    area = number("area"),
+    maxArea = number("maxArea");
+  if (min !== undefined || max !== undefined)
+    search.pricesRange = { start: min ?? 0, end: max ?? 2147483647 };
+  if (area !== undefined || maxArea !== undefined)
+    search.squaresRange = { start: area ?? 0, end: maxArea ?? 2147483647 };
+  const beds = number("beds"),
+    rooms = number("rooms"),
+    year = number("year");
+  if (beds) search.bedsList = [beds];
+  if (rooms) search.roomsList = [rooms];
+  if (year && year >= 1000 && year <= new Date().getFullYear())
+    search.periodsRange = {
+      start: year + "-01-01T00:00:00.000Z",
+      end: "9999-12-31T23:59:59.999Z",
+    };
+  const options = [];
+  if (query.rent === "1") options.push("propertyRent");
+  if (query.barter === "1") options.push("propertyBarter");
+  if (options.length) search.options = options;
   return search;
 }
-
 export default function AdvancedFilters() {
   const { query, pathname } = useRouter();
-  const active = Object.keys(readSearch(query)).filter(
-    (k) => !["city", "type", "max"].includes(k),
-  ).length;
+  const active = [
+    ...ranges.map(([key]) => key),
+    "keyword",
+    "rent",
+    "barter",
+  ].filter((key) => query[key]).length;
   return (
     <details className="advanced" open={active > 0}>
       <summary>
@@ -46,8 +75,9 @@ export default function AdvancedFilters() {
           <input
             form="property-search"
             type="search"
+            maxLength={100}
             name="keyword"
-            placeholder="Name, district or city"
+            placeholder="Property title"
             defaultValue={query.keyword}
           />
         </label>
@@ -58,7 +88,13 @@ export default function AdvancedFilters() {
               form="property-search"
               name={name}
               type="number"
-              min={0}
+              min={
+                name === "year"
+                  ? 1000
+                  : name === "beds" || name === "rooms"
+                    ? 1
+                    : 0
+              }
               max={name === "year" ? new Date().getFullYear() : 2147483647}
               defaultValue={query[name]}
             />

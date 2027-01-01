@@ -1,9 +1,19 @@
 import Link from "next/link";
 import { IconButton } from "@mui/material";
-import { BedDouble, Bath, Maximize, MapPin, Heart } from "lucide-react";
-import { type Home, money } from "@/libs/data";
+import { BedDouble, DoorOpen, Maximize, MapPin, Heart } from "lucide-react";
+import { type Home, money, imageUrl, displayName } from "@/libs/data";
 import { useSaved } from "@/libs/saved";
 
+import { useState } from "react";
+export function PropertyImage({ home }: { home: Home }) {
+  const src = imageUrl(home.images[0]);
+  const [failed, setFailed] = useState<string>();
+  return src && failed !== src ? (
+    <img src={src} alt={home.name} onError={() => setFailed(src)} />
+  ) : (
+    <div className="missing-photo">No photo available</div>
+  );
+}
 export function Save({ home }: { home: Home }) {
   const { ids, toggle } = useSaved();
   const saved = ids.includes(home.id);
@@ -29,12 +39,12 @@ export function Info({ home: h }: { home: Home }) {
       <h3>{h.name}</h3>
       <div className="location">
         <MapPin size={16} />
-        {h.district}, {h.city}
+        {h.district}, {displayName(h.city)}
       </div>
       <div className="facts">
         <BedDouble />
-        {h.beds} beds <Bath />
-        {h.baths} baths <Maximize />
+        {h.beds} beds <DoorOpen />
+        {h.rooms} rooms <Maximize />
         {h.size} m²
       </div>
     </>
@@ -45,8 +55,8 @@ export function PropertyCard({ home: h }: { home: Home }) {
     <article>
       <Link href={"/property/detail?id=" + h.id}>
         <div className="photo">
-          <img src={"/" + h.id + ".jpg"} alt={h.name} />
-          <span>{h.type}</span>
+          <PropertyImage home={h} />
+          <span>{displayName(h.type)}</span>
         </div>
         <Info home={h} />
         <div className="stats">

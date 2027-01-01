@@ -4,7 +4,7 @@ function AgentList() {
   return (
     <section>
       <h1>Agents</h1>
-      <p>Select a local agent to see homes in their city.</p>
+      <p>Select an agent to see their listings.</p>
       <Agents />
     </section>
   );

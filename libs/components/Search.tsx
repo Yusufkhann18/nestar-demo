@@ -8,7 +8,7 @@ import {
   Search as Lens,
 } from "lucide-react";
 import { useRouter } from "next/router";
-import { cities, homes, money } from "@/libs/data";
+import { cities, propertyTypes, money } from "@/libs/data";
 
 const filters = [
   {
@@ -23,7 +23,7 @@ const filters = [
     label: "Property type",
     hint: "All types",
     Icon: House,
-    options: [...new Set(homes.map((h) => h.type))],
+    options: propertyTypes,
   },
   {
     name: "max",
@@ -44,6 +44,8 @@ export default function Search() {
         onSubmit={(event) => {
           event.preventDefault();
           const query = new URLSearchParams();
+          if (typeof router.query.memberId === "string")
+            query.set("memberId", router.query.memberId);
           new FormData(event.currentTarget).forEach((value, key) => {
             if (value) query.set(key, String(value));
           });

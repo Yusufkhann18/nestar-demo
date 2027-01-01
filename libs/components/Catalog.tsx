@@ -42,6 +42,6 @@ export default function Catalog({
     );
   return children(
     data.getProperties.list,
-    data.getProperties.metaCounter[0]?.total ?? 0,
+    data.getProperties.metaCounter?.[0]?.total ?? 0,
   );
 }

@@ -1,108 +1,46 @@
-export const homes = [
-  {
-    id: 1,
-    year: 2019,
-    rooms: 4,
-    views: 561,
-    likes: 81,
-    rent: true,
-    barter: false,
-    name: "Hannam Residence",
-    city: "Seoul",
-    district: "Yongsan",
-    type: "Apartment",
-    price: 820000,
-    beds: 3,
-    baths: 2,
-    size: 124,
-  },
-  {
-    id: 2,
-    year: 2023,
-    rooms: 6,
-    views: 478,
-    likes: 74,
-    rent: false,
-    barter: true,
-    name: "Dalmaji Villa",
-    city: "Busan",
-    district: "Haeundae",
-    type: "Villa",
-    price: 1250000,
-    beds: 4,
-    baths: 3,
-    size: 215,
-  },
-  {
-    id: 3,
-    year: 2021,
-    rooms: 3,
-    views: 309,
-    likes: 62,
-    rent: true,
-    barter: false,
-    name: "Songdo Central Loft",
-    city: "Incheon",
-    district: "Yeonsu",
-    type: "Loft",
-    price: 460000,
-    beds: 2,
-    baths: 1,
-    size: 86,
-  },
-  {
-    id: 4,
-    year: 2022,
-    rooms: 7,
-    views: 260,
-    likes: 93,
-    rent: false,
-    barter: false,
-    name: "Seorae Garden House",
-    city: "Seoul",
-    district: "Seocho",
-    type: "House",
-    price: 1430000,
-    beds: 5,
-    baths: 3,
-    size: 260,
-  },
-  {
-    id: 5,
-    year: 2018,
-    rooms: 3,
-    views: 680,
-    likes: 39,
-    rent: true,
-    barter: true,
-    name: "Marine City Suite",
-    city: "Busan",
-    district: "Haeundae",
-    type: "Apartment",
-    price: 390000,
-    beds: 2,
-    baths: 1,
-    size: 78,
-  },
-  {
-    id: 6,
-    year: 2024,
-    rooms: 5,
-    views: 390,
-    likes: 88,
-    rent: false,
-    barter: true,
-    name: "Cheongna Park Villa",
-    city: "Incheon",
-    district: "Seo",
-    type: "Villa",
-    price: 950000,
-    beds: 4,
-    baths: 2,
-    size: 192,
-  },
+export const cities = [
+  "Seoul",
+  "Busan",
+  "Incheon",
+  "Daegu",
+  "Gyeongju",
+  "Gwangju",
+  "Chonju",
+  "Daejon",
+  "Jeonju",
+  "Daejeon",
+  "Jeju",
 ];
-export type Home = (typeof homes)[number];
-export const agents = ["Daniel Kim", "Sora Lee", "James Park"];
-export const cities = [...new Set(homes.map((h) => h.city))];
+export const propertyTypes = ["Apartment", "Villa", "House"];
 export const money = (price: number) => "$" + price.toLocaleString("en-US");
+export const displayName = (name: string) =>
+  name.slice(0, 1) + name.slice(1).toLowerCase();
+
+export function imageUrl(path?: string) {
+  if (!path) return undefined;
+  if (/^https?:\/\//i.test(path)) return path;
+  const relative = path.replaceAll("\\", "/").replace(/^\/+/, "");
+  if (!relative.startsWith("uploads/") || relative.includes(".."))
+    return undefined;
+  return "/" + relative;
+}
+
+export interface Home {
+  id: string;
+  name: string;
+  city: string;
+  district: string;
+  type: string;
+  price: number;
+  beds: number;
+  rooms: number;
+  size: number;
+  views: number;
+  likes: number;
+  images: string[];
+  description: string | null;
+  constructedAt: string | null;
+  rent: boolean;
+  barter: boolean;
+  owner: { memberNick: string } | null;
+}

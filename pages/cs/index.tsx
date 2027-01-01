@@ -9,7 +9,7 @@ function Help() {
         <p>
           Choose a city, property type and price on the{" "}
           <Link href="/property">properties page</Link>. Open Advanced filters
-          to set the size, building year or number of bedrooms.
+          to set the size, listing date or number of bedrooms.
         </p>
       </details>
       <details>
@@ -21,10 +21,10 @@ function Help() {
         </p>
       </details>
       <details>
-        <summary>When can I visit a property?</summary>
+        <summary>Where can I browse by location?</summary>
         <p>
-          See the <Link href="/#events">open house schedule</Link> for Saturday
-          visits. All times are in Korea Standard Time.
+          See <Link href="/#cities">featured cities</Link> for available
+          listings.
         </p>
       </details>
     </section>

@@ -12,7 +12,7 @@ const links = [
   ["Properties", "/property"],
   ["Agents", "/agent"],
   ["Community", "/community"],
-  ["Events", "/#events"],
+  ["Cities", "/#cities"],
   ["Help", "/cs"],
 ];
 function Header() {

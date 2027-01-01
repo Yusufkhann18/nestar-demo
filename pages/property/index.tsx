@@ -6,7 +6,7 @@ import Properties from "@/libs/components/Properties";
 import Search from "@/libs/components/Search";
 import Catalog from "@/libs/components/Catalog";
 import { readSearch } from "@/libs/components/AdvancedFilters";
-import { useSaved } from "@/libs/saved";
+import SavedProperties from "@/libs/components/SavedProperties";
 
 const sorts = [
   ["createdAt", "Newest"],
@@ -19,36 +19,46 @@ const sorts = [
 function PropertyList() {
   const router = useRouter();
   const { query } = router;
-  const { ids } = useSaved();
+
   const saved = query.saved === "1";
   const order =
     sorts.find(([value]) => query.sort === value)?.[0] ?? "createdAt";
   const page = Number(query.page);
   const limit = 3;
   const current =
-    Number.isInteger(page) && page > 0 && page <= 2147483647 ? page : 1;
+    Number.isInteger(page) && page > 0 && page <= 10000 ? page : 1;
   function navigate(page: number, sort: string) {
     router.push({ pathname: "/property", query: { ...query, page, sort } });
   }
+  if (saved)
+    return (
+      <SavedProperties
+        page={current}
+        onPage={(page) => navigate(page, order)}
+      />
+    );
+  const search = readSearch(query);
+  const invalid = [search.pricesRange, search.squaresRange].some(
+    (range) => range && range.start > range.end,
+  );
   return (
     <section className="list">
-      {!saved && <Search />}
-      {router.isReady && (
+      <Search />
+      {invalid && <p role="alert">Minimum must not exceed maximum.</p>}
+      {router.isReady && !invalid && (
         <Catalog
           input={{
             page: current,
             limit,
             sort: order === "low" || order === "high" ? "propertyPrice" : order,
             direction: order === "low" ? "ASC" : "DESC",
-            search: saved ? { ids } : readSearch(query),
+            search,
           }}
         >
           {(items, total) => (
             <>
               <div className="heading results">
-                <h1>
-                  {saved ? "Saved properties" : "Properties"} ({total})
-                </h1>
+                <h1>Properties ({total})</h1>
                 <select
                   aria-label="Sort by"
                   value={order}
@@ -69,11 +79,7 @@ function PropertyList() {
                   Back to first page
                 </button>
               ) : (
-                <p>
-                  {saved
-                    ? "Tap the heart on a home to save it here."
-                    : "No matching homes. Try another city or price range."}
-                </p>
+                <p>No matching homes. Try another city or price range.</p>
               )}
               {total > limit && (
                 <Pagination

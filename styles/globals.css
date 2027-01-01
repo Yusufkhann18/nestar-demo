@@ -568,3 +568,16 @@ section p {
     font-size: 12px;
   }
 }
+.missing-photo {
+  display: grid;
+  place-items: center;
+  background: #f1f4f3;
+  color: #606d68;
+  min-height: 180px;
+  height: 100%;
+}
+.detail .missing-photo {
+  height: 32vh;
+  margin: 22px 0;
+  border-radius: 20px;
+}

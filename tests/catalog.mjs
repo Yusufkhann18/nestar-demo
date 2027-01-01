@@ -1,54 +1,80 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { print } from "graphql";
+import {
+  GET_AGENTS,
+  GET_PROPERTIES,
+  GET_PROPERTY,
+} from "../apollo/user/query.ts";
 
-const endpoint = new URL(
-  "/api/graphql",
-  process.env.TEST_URL ?? "http://localhost:3000",
+const proxy = new URL(
+  "/graphql",
+  process.env.TEST_URL ?? "http://127.0.0.1:3000",
 );
-const query = `query GetProperties($input: PropertiesInquiry!) {
-  getProperties(input: $input) {
-    list { _id propertyTitle propertyPrice }
-    metaCounter { total }
-  }
-}`;
-async function fetchPage(page, search = {}) {
-  const input = {
-    page,
-    limit: 3,
-    sort: "propertyPrice",
-    direction: "ASC",
-    search,
-  };
-  const response = await fetch(endpoint, {
+const nest = new URL(
+  "/graphql",
+  process.env.NESTAR_API_URL ?? "http://127.0.0.1:3007",
+);
+async function request(url, document, variables) {
+  const response = await fetch(url, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ query, variables: { input } }),
+    body: JSON.stringify({ query: print(document), variables }),
   });
-  return response.json();
+  assert.equal(response.status, 200);
+  const { data, errors } = await response.json();
+  assert.equal(errors, undefined);
+  return data;
 }
-
-test("price order and total across pages", async () => {
-  const first = (await fetchPage(1)).data.getProperties;
-  const second = (await fetchPage(2)).data.getProperties;
-  const all = [...first.list, ...second.list];
-  assert.equal(first.metaCounter[0].total, 6);
-  assert.equal(new Set(all.map((h) => h._id)).size, 6);
-  const prices = all.map((h) => h.propertyPrice);
-  assert.deepEqual(
-    prices,
-    [...prices].sort((a, b) => a - b),
+const input = {
+  page: 1,
+  limit: 5,
+  sort: "createdAt",
+  direction: "DESC",
+  search: {},
+};
+test("Apollo listing query returns the same IDs and count as NestJS", async () => {
+  const [direct, viaNext] = await Promise.all(
+    [nest, proxy].map((url) => request(url, GET_PROPERTIES, { input })),
   );
+  const { list, metaCounter } = viaNext.getProperties;
+  assert.deepEqual(metaCounter, direct.getProperties.metaCounter);
+  assert.deepEqual(
+    list.map((h) => h.id),
+    direct.getProperties.list.map((h) => h.id),
+  );
+  if (list.length) {
+    const { getProperty } = await request(proxy, GET_PROPERTY, {
+      id: list[0].id,
+    });
+    assert.equal(getProperty.id, list[0].id);
+  }
 });
-
-test("filters combine and an empty saved list stays empty", async () => {
-  const result = await fetchPage(1, { city: "Seoul", beds: 4 });
-  assert.deepEqual(
-    result.data.getProperties.list.map((h) => h.propertyTitle),
-    ["Seorae Garden House"],
-  );
-  assert.deepEqual(
-    (await fetchPage(1, { ids: [] })).data.getProperties.list,
-    [],
-  );
-  assert.ok((await fetchPage(0)).errors.length);
+test("NestJS accepts combined catalog filters", async () => {
+  const search = {
+    locationList: ["SEOUL"],
+    typeList: ["APARTMENT"],
+    bedsList: [2],
+    roomsList: [3],
+    pricesRange: { start: 0, end: 1000000 },
+    squaresRange: { start: 0, end: 200 },
+    periodsRange: {
+      start: "2020-01-01T00:00:00.000Z",
+      end: "9999-12-31T23:59:59.999Z",
+    },
+    options: ["propertyRent"],
+  };
+  const { getProperties } = await request(proxy, GET_PROPERTIES, {
+    input: { ...input, search },
+  });
+  for (const home of getProperties.list) {
+    assert.equal(home.city, "SEOUL");
+    assert.equal(home.type, "APARTMENT");
+    assert.equal(home.beds, 2);
+    assert.ok(home.rent);
+  }
+});
+test("Agents are served by NestJS", async () => {
+  const { getAgents } = await request(proxy, GET_AGENTS, { page: 1, limit: 3 });
+  assert.ok(Array.isArray(getAgents.list));
 });
