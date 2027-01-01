@@ -19,4 +19,30 @@ Node.js 24 bilan tekshirildi. Birinchi o‘rnatishda `npm ci`, keyin `npm run de
 7. `/community` sahifasida PressIt tugmasi Hi MIT xabarini chiqaradi.
 8. `pages/docs/[...slug].tsx` bir nechta yo‘l qismini qabul qiladi. `/docs/a/b/c` manzilida getServerSideProps serverda qismlarni ajratadi va sahifa `a / b / c` ni ko‘rsatadi.
 
-E’lonlar, narxlar, agentlar va tadbirlar namuna uchun berilgan. Backend talab qilinmaydi. Logotip, uy va shahar rasmlari taqdim etilgan materiallardan, agent portretlari Unsplash’dan olingan.
+E’lonlar, narxlar, agentlar va tadbirlar namuna uchun berilgan. GraphQL serveri Next.js ichida ishlaydi. Logotip, uy va shahar rasmlari taqdim etilgan materiallardan, agent portretlari Unsplash’dan olingan.
+
+## Apollo Client va birinchi GraphQL so‘rovi
+
+1. `apollo/client.ts` HTTP orqali `/api/graphql` bilan bog‘lanadi. `pages/_app.tsx` ichida ApolloProvider bitta clientni barcha sahifalarga beradi.
+2. `apollo/user/query.ts` dagi `GET_PROPERTIES` so‘rovi serverdagi `propertyTitle` maydonini kartochkaga `name` nomi bilan beradi. Bu GraphQL alias deb ataladi.
+3. `libs/components/Catalog.tsx` brauzerda `useQuery` ni chaqiradi. Yuklanish vaqtida Skeleton, xato bo‘lsa qayta urinish tugmasi ko‘rinadi.
+4. `pages/api/graphql.ts` demo e’lonlarni filtrlaydi va saralaydi. `metaCounter[0].total` barcha mos natijalarni sanaydi. `list` faqat so‘ralgan sahifani qaytaradi.
+5. Bosh sahifadagi uchta slayder e’lonlarni qo‘shilgan tartibi, ko‘rishlar va yoqtirishlar bo‘yicha ko‘rsatadi. `/agent` orqali shaharni tanlang yoki `/cs` sahifasida yordam oling.
+
+Brauzerdagi Network bo‘limida `graphql` so‘rovini tanlang. Quyidagi misolni GraphQL mijozida POST orqali `http://localhost:3000/api/graphql` ga yuborish mumkin.
+
+```graphql
+query GetProperties {
+  getProperties(input: {
+    page: 1, limit: 5, sort: createdAt, direction: DESC,
+    search: {city: "Seoul", beds: 4}
+  }) {
+    list { _id propertyTitle propertyPrice }
+    metaCounter { total }
+  }
+}
+```
+
+Loyiha ishlayotgan paytda boshqa terminalda `node --test tests/catalog.mjs` buyrug‘ini bajaring. Boshqa port uchun TEST_URL muhit o‘zgaruvchisini belgilang.
+
+Bu o‘quv API’si faqat o‘qish uchun. Tashqi NestJS serveriga ulanmagan. Tashqi serverga o‘tishda schema, ID turlari, maydonlar va filtrlarni moslashtiring.

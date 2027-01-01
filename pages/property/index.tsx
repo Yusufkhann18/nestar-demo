@@ -1,40 +1,92 @@
 import Link from "next/link";
 import { useRouter } from "next/router";
+import { Pagination } from "@mui/material";
 import withLayoutBasic from "@/libs/components/layout/LayoutBasic";
 import Properties from "@/libs/components/Properties";
 import Search from "@/libs/components/Search";
-import { homes } from "@/libs/data";
+import Catalog from "@/libs/components/Catalog";
+import { readSearch } from "@/libs/components/AdvancedFilters";
 import { useSaved } from "@/libs/saved";
 
+const sorts = [
+  ["createdAt", "Newest"],
+  ["propertyViews", "Most viewed"],
+  ["propertyLikes", "Most liked"],
+  ["low", "Price ↑"],
+  ["high", "Price ↓"],
+] as const;
+
 function PropertyList() {
-  const {
-    query: { city, type, max, saved },
-  } = useRouter();
+  const router = useRouter();
+  const { query } = router;
   const { ids } = useSaved();
-  const items = homes.filter(
-    (h) =>
-      (!city || h.city === city) &&
-      (!type || h.type === type) &&
-      (!max || h.price <= Number(max)) &&
-      (!saved || ids.includes(h.id)),
-  );
+  const saved = query.saved === "1";
+  const order =
+    sorts.find(([value]) => query.sort === value)?.[0] ?? "createdAt";
+  const page = Number(query.page);
+  const limit = 3;
+  const current =
+    Number.isInteger(page) && page > 0 && page <= 2147483647 ? page : 1;
+  function navigate(page: number, sort: string) {
+    router.push({ pathname: "/property", query: { ...query, page, sort } });
+  }
   return (
     <section className="list">
       {!saved && <Search />}
-      <div className="heading">
-        <h1>
-          {saved ? "Saved properties" : "Properties"} ({items.length})
-        </h1>
-        <Link href="/property">Show all</Link>
-      </div>
-      {items.length ? (
-        <Properties items={items} />
-      ) : (
-        <p>
-          {saved
-            ? "Tap the heart on a home to save it here."
-            : "No matching homes. Try another city or price range."}
-        </p>
+      {router.isReady && (
+        <Catalog
+          input={{
+            page: current,
+            limit,
+            sort: order === "low" || order === "high" ? "propertyPrice" : order,
+            direction: order === "low" ? "ASC" : "DESC",
+            search: saved ? { ids } : readSearch(query),
+          }}
+        >
+          {(items, total) => (
+            <>
+              <div className="heading results">
+                <h1>
+                  {saved ? "Saved properties" : "Properties"} ({total})
+                </h1>
+                <select
+                  aria-label="Sort by"
+                  value={order}
+                  onChange={(e) => navigate(1, e.target.value)}
+                >
+                  {sorts.map(([value, label]) => (
+                    <option key={value} value={value}>
+                      {label}
+                    </option>
+                  ))}
+                </select>
+                <Link href="/property">Show all</Link>
+              </div>
+              {items.length ? (
+                <Properties items={items} />
+              ) : total ? (
+                <button onClick={() => navigate(1, order)}>
+                  Back to first page
+                </button>
+              ) : (
+                <p>
+                  {saved
+                    ? "Tap the heart on a home to save it here."
+                    : "No matching homes. Try another city or price range."}
+                </p>
+              )}
+              {total > limit && (
+                <Pagination
+                  sx={{ mt: 5, display: "flex", justifyContent: "center" }}
+                  color="primary"
+                  page={current}
+                  count={Math.ceil(total / limit)}
+                  onChange={(_, page) => navigate(page, order)}
+                />
+              )}
+            </>
+          )}
+        </Catalog>
       )}
     </section>
   );

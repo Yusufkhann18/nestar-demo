@@ -1,43 +1,26 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import withLayoutMain from "@/libs/components/layout/LayoutHome";
-import Properties from "@/libs/components/Properties";
-import { homes, agents, cities } from "@/libs/data";
+import PropertySlider from "@/libs/components/PropertySlider";
+import Agents from "@/libs/components/Agents";
+import Tour from "@/libs/components/Tour";
+import { homes } from "@/libs/data";
 
 function Home() {
   return (
     <>
-      <section>
+      <PropertySlider title="Trending properties" sort="createdAt" />
+      <PropertySlider title="Popular properties" sort="propertyViews" />
+      <Tour />
+      <PropertySlider title="Top properties" sort="propertyLikes" />
+      <section id="agents">
         <div className="heading">
-          <h2>Popular properties</h2>
-          <Link href="/property">
-            View all <ArrowRight size={19} />
+          <h2>Top agents</h2>
+          <Link href="/agent">
+            All agents <ArrowRight size={18} />
           </Link>
         </div>
-        <Properties items={homes.slice(0, 3)} />
-      </section>
-      <section id="agents">
-        <h2>Top agents</h2>
-        <div className="grid">
-          {agents.map((name, i) => (
-            <Link
-              className="panel"
-              key={name}
-              href={"/property?city=" + cities[i]}
-            >
-              <img src={"/" + (7 + i) + ".jpg"} alt="" />
-              <div>
-                <h3>{name}</h3>
-                {cities[i]}
-              </div>
-              <ArrowRight />
-            </Link>
-          ))}
-        </div>
-      </section>
-      <section>
-        <h2>Top properties</h2>
-        <Properties items={homes.slice(3)} />
+        <Agents />
       </section>
       <section id="events">
         <h2>Events</h2>

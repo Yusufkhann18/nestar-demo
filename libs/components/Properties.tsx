@@ -40,20 +40,29 @@ export function Info({ home: h }: { home: Home }) {
     </>
   );
 }
+export function PropertyCard({ home: h }: { home: Home }) {
+  return (
+    <article>
+      <Link href={"/property/detail?id=" + h.id}>
+        <div className="photo">
+          <img src={"/" + h.id + ".jpg"} alt={h.name} />
+          <span>{h.type}</span>
+        </div>
+        <Info home={h} />
+        <div className="stats">
+          {h.views} views · {h.likes} likes{h.rent ? " · Rent available" : ""}
+          {h.barter ? " · Barter" : ""}
+        </div>
+      </Link>
+      <Save home={h} />
+    </article>
+  );
+}
 export default function Properties({ items }: { items: Home[] }) {
   return (
     <div className="grid">
       {items.map((h) => (
-        <article key={h.id}>
-          <Link href={"/property/detail?id=" + h.id}>
-            <div className="photo">
-              <img src={"/" + h.id + ".jpg"} alt={h.name} />
-              <span>{h.type}</span>
-            </div>
-            <Info home={h} />
-          </Link>
-          <Save home={h} />
-        </article>
+        <PropertyCard key={h.id} home={h} />
       ))}
     </div>
   );

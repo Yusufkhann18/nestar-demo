@@ -10,9 +10,10 @@ import Search from "../Search";
 const links = [
   ["Home", "/"],
   ["Properties", "/property"],
-  ["Agents", "/#agents"],
+  ["Agents", "/agent"],
   ["Community", "/community"],
   ["Events", "/#events"],
+  ["Help", "/cs"],
 ];
 function Header() {
   const [open, setOpen] = useState(false);
@@ -82,6 +83,7 @@ export function withLayout(home: boolean) {
             </main>
             <footer>
               <strong>© Nestar</strong>
+              <Link href="/cs">Help center</Link>
               <Link href="/docs/nextjs/layout">Docs</Link>
               <Link href="/community">Community</Link>
             </footer>

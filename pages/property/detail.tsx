@@ -4,11 +4,12 @@ import { useRouter } from "next/router";
 import { homes, agents, cities } from "@/libs/data";
 import { Info, Save } from "@/libs/components/Properties";
 
-export default function PropertyDetail() {
+import withLayoutBasic from "@/libs/components/layout/LayoutBasic";
+function PropertyDetail() {
   const { query } = useRouter();
   const home = homes.find((h) => h.id === Number(query.id ?? 1));
   return (
-    <main className="wrap">
+    <>
       <section className="detail">
         <Head>
           <title>{home?.name ?? "Property detail"} | Nestar</title>
@@ -19,6 +20,10 @@ export default function PropertyDetail() {
             <img src={"/" + home.id + ".jpg"} alt={home.name} />
             <Save home={home} />
             <Info home={home} />
+            <p>
+              Built in {home.year} · {home.rooms} rooms · {home.views} views ·{" "}
+              {home.likes} likes
+            </p>
             <p>
               {home.type} · Listed by {agents[cities.indexOf(home.city)]}
             </p>
@@ -31,6 +36,7 @@ export default function PropertyDetail() {
           <h1>Property not found</h1>
         )}
       </section>
-    </main>
+    </>
   );
 }
+export default withLayoutBasic(PropertyDetail);
